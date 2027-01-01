@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import benchmark, detect, settings
+from . import benchmark, detect, settings, study
 
 
 def unique(pairs):
@@ -15,6 +15,8 @@ def unique(pairs):
 
 
 def run(args):
+    if args.command == "compare":
+        return study.compare(args.first, args.second)
     if args.command == "frames":
         return benchmark.frames(args.file)
     if args.command == "profiles":
@@ -26,7 +28,7 @@ def run(args):
         return dict(hardware=detect.hardware(), crossover=detect.crossover(args.app),
                     bottles=bottles, target=str(path) if path else None,
                     settings=settings.values(path.read_bytes()) if path else None,
-                    thermal=benchmark.thermal())
+                    patch=study.patch_name(path) if path else None, thermal=benchmark.thermal())
     if not path:
         raise ValueError("Need exactly one target. Use --bottle or --prefs before the command.")
     if args.command == "backups":
@@ -37,7 +39,8 @@ def run(args):
             g["prefs"] and Path(g["prefs"]).resolve() == path.resolve() for g in b["games"])), {})
         return benchmark.record(args, dict(hardware=detect.hardware(),
                                 crossover=(detect.crossover(args.app) or {}).get("version"),
-                                configured=config, graphics=settings.values(path.read_bytes())))
+                                configured=config, patch=study.patch_name(path),
+                                graphics=settings.values(path.read_bytes())))
     if args.command == "restore":
         return settings.change(path, restore=args.id, write=args.write)
     if args.profile == "custom":
@@ -77,6 +80,9 @@ def main():
     bench.add_argument("--pid", type=int)
     bench.add_argument("--seconds", type=int, default=60)
     bench.add_argument("--interval", type=int, default=10)
+    comparison = subs.add_parser("compare")
+    comparison.add_argument("first", type=Path)
+    comparison.add_argument("second", type=Path)
     subs.add_parser("frames").add_argument("file", type=Path)
     try:
         print(json.dumps(run(parser.parse_args()), indent=2, allow_nan=False))

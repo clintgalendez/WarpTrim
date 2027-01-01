@@ -10,3 +10,19 @@
 8. Report trial medians and ranges, visual artifacts and reversions alongside the results. For 60 FPS the nominal budget is 16.67 ms. Prefer repeatable late-session improvements over peak FPS. A 30 FPS trial tests a separate tradeoff.
 
 Review JSONL before sharing. It includes free-form scenario text, process ID, timestamps, hardware and selected configuration. Never post full profiles from the game, logs with account details or bottle dumps.
+
+## Verify the filtering control before a comparison
+
+Record the patch and current graphics values from `inspect`. In the client, note the exact label and value, change only filtering, apply and quit normally. Repeat `inspect` and compare the saved value with the UI. Relaunch and check the same control. Record any clamping or other changes. Restore the original value and confirm it persists before recording the baseline. Repeat separately for frame caps and world detail. An unchanged file alone cannot confirm a setting was used.
+
+## Compare two captures
+
+Use the same scenario text for both commands. Identify profiles through the file names. For example, after two matched sessions run:
+
+```sh
+python3 -m warptrim compare baseline.jsonl balanced.jsonl
+```
+
+The comparison checks recorded hardware, patch name, software, configured bottle settings, starting power source, scenario, duration and sample interval for differences. Two missing values can match. Check the output for the intended graphics change and verify the actual UI separately. Starting power does not establish power continuity.
+
+Each observation represents the time until the next sample, with the first covering startup delay up to one second. The report gives time-weighted CPU and RSS means and approximate seconds per thermal state for the whole run and the first and last five minutes. Runs shorter than ten minutes, incomplete captures and gaps greater than twice the interval are rejected. A single matched pair is exploratory. The comparison cannot establish frame pacing or energy use.
