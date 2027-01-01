@@ -1,0 +1,6 @@
+.ai/
+__pycache__/
+.DS_Store
+*.Pref
+*.csv
+reports/
